@@ -1,0 +1,139 @@
+Building configuration...
+
+Current configuration : 2182 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname R1
+!
+!
+!
+enable secret 5 <GIZLI>
+!
+!
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+!
+ip dhcp pool YONETIM
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+ip dhcp pool SATIS
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+ip dhcp pool MISAFIR
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 8.8.8.8
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+username admin secret 5 <GIZLI>
+!
+license udi pid CISCO2911/K9 sn FTX1524N6G3-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name ofis.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ description R1-SW1 TRUNK
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.10
+ description YONETIM-GW
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/0.20
+ description SATIS-GW
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface GigabitEthernet0/0.30
+ description MISAFIR-GW
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group MISAFIR-IN in
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list extended MISAFIR-IN
+ remark MISAFIR SIRKET AGLARINA GIREMEZ
+ deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+ deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+ip access-list standard YONETIM-SSH
+ remark SADECE YONETIM AGI SSH ILE BAGLANABILIR
+ permit 192.168.10.0 0.0.0.255
+ deny any
+!
+banner motd ^CYetkisiz erisim Yasaktir^C
+!
+!
+!
+!
+line con 0
+ password 7 <GIZLI>
+ logging synchronous
+ login
+!
+line aux 0
+!
+line vty 0 4
+ access-class YONETIM-SSH in
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+
+R1#
